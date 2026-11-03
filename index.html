@@ -61,6 +61,16 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--body
 [hidden]{display:none!important}
 .wrap{max-width:640px;margin:0 auto}
 
+
+/* Season banner */
+.season{margin:20px 0 0;padding:16px 20px 17px;background:var(--yolk);color:var(--on-yolk);
+  border-radius:14px;text-align:center;box-shadow:var(--shadow);position:relative}
+.season::before{content:"";position:absolute;inset:5px;border:1px solid rgba(248,243,231,.28);border-radius:10px;pointer-events:none}
+.season .eyebrow{font:600 11px var(--body);letter-spacing:.24em;text-transform:uppercase;opacity:.75}
+.season .head{font:italic 600 26px/1.15 var(--display);margin:4px 0 6px}
+.season .body{font-size:14.5px;line-height:1.45;margin:0;opacity:.92}
+.season .body b{font-weight:600;color:#fff}
+
 /* Header */
 header{display:grid;justify-items:center;text-align:center;gap:6px;padding-block:40px 20px}
 .mark{width:84px;height:84px}
@@ -182,6 +192,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
 </head>
 <body>
 <div class="wrap">
+
+<aside class="season" role="note">
+  <div class="eyebrow">A note from the porch</div>
+  <div class="head">Last week of the season</div>
+  <p class="body">Thank you for a wonderful fall! This is our final regular pickup. We'll be back for <b>one Christmas cookie week</b> before the holidays.</p>
+</aside>
 
 <header>
   <h1><img class="logo" src="logo.png" alt="The Coop" width="560" height="194"></h1>
