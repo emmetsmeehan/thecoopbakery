@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Coop · Excited for next year</title>
-<meta name="description" content="The Coop's porch is closed for the year. Thank you for a wonderful season — we're excited to see you next year.">
+<meta name="description" content="The Coop's porch is closed for the year. Leave an email or phone number to be noted for when it reopens.">
 <meta name="theme-color" content="#F8F3E7">
 <link rel="canonical" href="https://thecoopbakery.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thecoopbakery.com/">
 <meta property="og:title" content="The Coop · Excited for next year">
-<meta property="og:description" content="The porch is closed for the year. Thank you for a wonderful season — we're excited to see you next year.">
+<meta property="og:description" content="The porch is closed for the year. Leave an email or phone number to be noted for when it reopens.">
 <meta property="og:image" content="https://thecoopbakery.com/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234E2C17'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23F8F3E7'%3EC%3C/text%3E%3C/svg%3E">
@@ -60,13 +60,20 @@ h1{margin:0;line-height:0;width:100%}
 .ticket .stub{border-left:2px dashed rgba(248,243,231,.4);padding:14px 16px;display:grid;place-content:center;text-align:center;min-width:104px}
 .ticket .stub .big{font:600 30px/1 var(--display)}
 .ticket .stub .small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-top:4px}
+.ticket form.when{display:grid;align-content:center}
 
-/* Note */
-section{margin-top:28px}
-h2{font:600 28px/1.15 var(--display);margin:0 0 12px;text-wrap:balance}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.card p{margin:0;font-size:17px;line-height:1.55}
-.card p + p{margin-top:12px}
+.notify{display:grid;gap:8px;margin-top:12px}
+.notify input{width:100%;font:16px/1.4 var(--body);color:var(--ink);
+  background:var(--ground);border:1px solid transparent;border-radius:10px;padding:11px 12px}
+.notify input::placeholder{color:var(--muted)}
+.notify button{justify-self:start;border:0;border-radius:999px;background:var(--on-yolk);color:var(--yolk);
+  font:700 15px var(--body);padding:11px 18px;cursor:pointer}
+.notify button:hover{background:#fff}
+.notify .err{margin:0;color:#F6D7C8;font-size:13px;font-weight:600}
+.ok{margin:10px 0 0;font-size:14.5px;line-height:1.45}
+.link{justify-self:start;margin-top:10px;padding:0;background:none;border:0;color:var(--on-yolk);
+  text-decoration:underline;text-underline-offset:3px;font:600 13px var(--body);cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
 </style>
@@ -84,12 +91,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
   <h1><img class="logo" src="logo.png" alt="The Coop" width="560" height="194"></h1>
   <p class="tagline">Front-porch bakery · <b>Next year</b></p>
 
-  <div class="ticket" role="note">
-    <div class="when">
-      <div class="label">This season</div>
-      <div class="date">Wrapped up</div>
-      <div class="sub">Thank you for every Saturday</div>
-    </div>
+  <div class="ticket">
+    <form class="when" id="notify" novalidate>
+      <div class="label">When we reopen</div>
+      <div class="date" id="notifyHead">Let me know</div>
+      <div id="notifyFields">
+        <label class="sub" for="contact">Email or phone number</label>
+        <div class="notify">
+          <input id="contact" name="contact" type="text" maxlength="120" autocomplete="on" autocapitalize="off" spellcheck="false" placeholder="you@email.com or (914) 555-0123" required>
+          <button type="submit">Notify me</button>
+          <p class="err" id="notifyErr" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="ok" id="notifyOk" role="status" hidden></p>
+      <button class="link" type="button" id="notifyChange" hidden>Use a different email or phone</button>
+    </form>
     <div class="stub">
       <div class="big">2027</div>
       <div class="small">next year</div>
@@ -97,17 +113,83 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
   </div>
 </header>
 
-<main>
-  <section aria-labelledby="h-next">
-    <h2 id="h-next">We'll see you then</h2>
-    <div class="card">
-      <p>Same little porch, a new year. We're already excited to light the oven again.</p>
-      <p>Until then, thank you for being here.</p>
-    </div>
-  </section>
-</main>
-
 <footer>Thank you for supporting our little front-porch bakery.</footer>
 </div>
+<script>
+(function(){
+  var KEY = "coopReopenNotice";
+  var form = document.getElementById("notify");
+  var input = document.getElementById("contact");
+  var err = document.getElementById("notifyErr");
+  var fields = document.getElementById("notifyFields");
+  var ok = document.getElementById("notifyOk");
+  var change = document.getElementById("notifyChange");
+  var head = document.getElementById("notifyHead");
+
+  function readSaved(){
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); }
+    catch (e) { return null; }
+  }
+  function showNoted(contact, stored){
+    fields.hidden = true;
+    err.hidden = true;
+    ok.hidden = false;
+    change.hidden = false;
+    head.textContent = "Noted";
+    ok.textContent = stored
+      ? contact + " is saved in this browser. Nothing was sent, and this is not an order."
+      : contact + " is noted for this visit only — this browser could not store it. Nothing was sent, and this is not an order.";
+  }
+  function showForm(){
+    fields.hidden = false;
+    ok.hidden = true;
+    change.hidden = true;
+    err.hidden = true;
+    head.textContent = "Let me know";
+  }
+  function classify(raw){
+    var value = String(raw || "").trim();
+    if (!value) return { ok:false, msg:"Add an email or a phone number." };
+    if (value.indexOf("@") !== -1){
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return { ok:false, msg:"That email looks off — check it, or use a phone number." };
+      return { ok:true, contact:value };
+    }
+    var digits = value.replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+    if (digits.length === 10){
+      return { ok:true, contact:"(" + digits.slice(0,3) + ") " + digits.slice(3,6) + "-" + digits.slice(6) };
+    }
+    return { ok:false, msg:"Add an email, or a 10-digit phone number." };
+  }
+
+  var saved = readSaved();
+  if (saved && saved.contact) showNoted(saved.contact, true);
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var result = classify(input.value);
+    if (!result.ok){
+      err.textContent = result.msg;
+      err.hidden = false;
+      input.focus();
+      return;
+    }
+    var stored = true;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ contact: result.contact, savedAt: new Date().toISOString() }));
+    } catch (errSave) {
+      stored = false;
+    }
+    showNoted(result.contact, stored);
+  });
+
+  change.addEventListener("click", function(){
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    input.value = "";
+    showForm();
+    input.focus();
+  });
+})();
+</script>
 </body>
 </html>
